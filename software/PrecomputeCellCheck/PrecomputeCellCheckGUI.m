@@ -29,13 +29,13 @@ function PrecomputeCellCheckGUI
 
     % Instructions label
     S.InstructionsLabel = uilabel(S.GridLayout,'Text',...
-        'Add pairs of H5 and .mat files to the queue for precomputation:', ...
+        'Add a movie file (.h5 or .mat) and a matching EXTRACT output .mat file to the queue for precomputation:', ...
         'FontSize',13,'WordWrap','on');
     S.InstructionsLabel.Layout.Row = 1;
     S.InstructionsLabel.Layout.Column = [2 6];
 
-    % Choose .h5
-    S.Chooseh5fileButton = uibutton(S.GridLayout,'push','Text','Choose .h5 file',...
+    % Choose movie file
+    S.Chooseh5fileButton = uibutton(S.GridLayout,'push','Text','Choose movie file (.h5 or .mat)',...
         'FontSize',13,'ButtonPushedFcn',@onChooseH5);
     S.Chooseh5fileButton.Layout.Row = 2;
     S.Chooseh5fileButton.Layout.Column = [2 6];
@@ -45,8 +45,8 @@ function PrecomputeCellCheckGUI
     S.H5FileEditField.Layout.Row = 3;
     S.H5FileEditField.Layout.Column = [2 6];
 
-    % Choose .mat
-    S.ChooseMatfileButton = uibutton(S.GridLayout,'push','Text','Choose .mat file',...
+    % Choose EXTRACT output
+    S.ChooseMatfileButton = uibutton(S.GridLayout,'push','Text','Choose EXTRACT output (.mat)',...
         'FontSize',13,'ButtonPushedFcn',@onChooseMat);
     S.ChooseMatfileButton.Layout.Row = 4;
     S.ChooseMatfileButton.Layout.Column = [2 6];
@@ -145,7 +145,8 @@ function PrecomputeCellCheckGUI
     % -------------------------
 
     function onChooseH5(~,~)
-        [file, path] = uigetfile('*.h5','Select .h5 file');
+        [file, path] = uigetfile({'*.h5;*.hdf5;*.mat', 'Movie files (*.h5, *.hdf5, *.mat)'}, ...
+            'Select movie file');
         if isequal(file,0)
             return;
         end
@@ -155,7 +156,7 @@ function PrecomputeCellCheckGUI
     end
 
     function onChooseMat(~,~)
-        [file, path] = uigetfile('*.mat','Select .mat file');
+        [file, path] = uigetfile('*.mat','Select EXTRACT output (.mat)');
         if isequal(file,0)
             return;
         end

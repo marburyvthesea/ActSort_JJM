@@ -1,10 +1,5 @@
-function snapshots = capture_snapshots_in_chunks(movie_path, dataset_name, spike_idxs, limits, frame_size, n_spikes, dt)
-    
-    % Extract number of frames from movie path
-    dataInfo = h5info(movie_path);
-    dataset_name_modified = dataset_name(2:end);
-    index = find(strcmp({dataInfo.Datasets.Name}, dataset_name_modified));
-    numFrames = dataInfo.Datasets(index).Dataspace.Size(3);
+function snapshots = capture_snapshots_in_chunks(movie_path, dataset_name, m_size, spike_idxs, limits, frame_size, n_spikes, dt)
+    numFrames = m_size(3);
 
     numCells = size(spike_idxs, 2);
     snapshots = cell(1, numCells);
@@ -20,7 +15,7 @@ function snapshots = capture_snapshots_in_chunks(movie_path, dataset_name, spike
             upFrameNum = min(topSpikeIndices(j)+(frame_size/2), numFrames);
             start = [lowYlim, lowXlim, lowFrameNum];
             count = [upYlim-lowYlim+1, upXlim-lowXlim+1, upFrameNum-lowFrameNum+1];
-            snap = h5read(movie_path, dataset_name, start, count);
+            snap = read_movie_chunk(movie_path, dataset_name, start, count);
             snapshots{i}(:,:,1:size(snap,3),j) = snap;
         end
     end

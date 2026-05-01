@@ -1,6 +1,9 @@
 function [dataset_name, m_size] = extract_dataset(m_path, uifigure)
     % Parse the movie info from the movie path
     [dataset_names] = parse_dataset_names(m_path);
+    if isempty(dataset_names)
+        error("No supported movie datasets were found in the selected file.");
+    end
     % Get the dataset to use from user input
     [dataset_name, dataset_idx] = ask_for_dataset(dataset_names, uifigure);
     % Get the dataset info

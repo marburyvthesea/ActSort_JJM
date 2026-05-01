@@ -140,10 +140,12 @@
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\findField.m</file>
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\get_features.m</file>
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\get_system_info.m</file>
+      <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\load_movie_dataset.m</file>
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\parse_dataset_info.m</file>
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\parse_dataset_names.m</file>
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\parse_extract_output.m</file>
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\raise_alert.m</file>
+      <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\read_movie_chunk.m</file>
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\set_trace_event_interval.m</file>
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\shift_traces_to_positive.m</file>
       <file>${PROJECT_ROOT}\PrecomputeCellCheck\helper_functions\update_neighbor_boundaries.m</file>

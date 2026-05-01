@@ -21,9 +21,9 @@ elseif num_datasets == 2
     % If there are two datasets, and one of them is called "/F_per_pixel",
     % choose the other dataset. (F_per_pixel comes from EXTRACT and assured
     % to never contain the movie dataset.)
-    if strcmp(dataset_names(1) , "/F_per_pixel")
+    if strcmp(dataset_names(1) , "/F_per_pixel") || strcmp(dataset_names(1), "F_per_pixel")
         idx = 2;
-    elseif strcmp(dataset_names(2) , "/F_per_pixel")
+    elseif strcmp(dataset_names(2) , "/F_per_pixel") || strcmp(dataset_names(2), "F_per_pixel")
         idx = 1;
     end
     dataset_name = char(dataset_names(idx));

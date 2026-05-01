@@ -1,4 +1,4 @@
-function PrecomputeCellCheck(matfile_path, h5file_path, varargin)
+function PrecomputeCellCheck(matfile_path, movie_path, varargin)
 % This function performs a series of precomputations on cellular data from 
 % a movie and its corresponding matfile. It is designed to facilitate 
 % future calculations and GUI visualizations by preprocessing various 
@@ -33,7 +33,7 @@ function PrecomputeCellCheck(matfile_path, h5file_path, varargin)
     addParameter(p, 'progressDlg', [], @isobject);
     addParameter(p, 'UIFigure', [], @isobject);
 
-    parse(p, matfile_path, h5file_path, varargin{:});
+    parse(p, matfile_path, movie_path, varargin{:});
     
     % Parse input arguments
     output_path = p.Results.output_path;
@@ -59,7 +59,13 @@ function PrecomputeCellCheck(matfile_path, h5file_path, varargin)
 
     update_progress("Starting precomputation...", 0, progressDlg); %Update progress
 
-    [dataset_name, m_size] = extract_dataset(h5file_path, UIFigure);
+    try
+        [dataset_name, m_size] = extract_dataset(movie_path, UIFigure);
+    catch ME
+        raise_alert(ME.message, 'error', progressDlg, UIFigure);
+        return
+    end
+
     % Return if user wants to exit
     if isnan(dataset_name)
         disp("Stopping precomputation...")
@@ -67,15 +73,26 @@ function PrecomputeCellCheck(matfile_path, h5file_path, varargin)
     end
 
     % Load the specified dataset
+    start_load_movie_file = posixtime(datetime);
     try
-        movie = single(h5read(h5file_path, dataset_name));
+        movie = single(load_movie_dataset(movie_path, dataset_name));
         inMemory = true; %if movie can be fitted into ram, go for it.
-        PRECOMPUTE_TIME_SUMMARY.h5read = posixtime(datetime) - start_time;
+        PRECOMPUTE_TIME_SUMMARY.movie_read = posixtime(datetime) - start_load_movie_file;
     catch
-        inMemory = false; %if movie is too large for ram, read in chunks
-        warning("H5 file is too large for the memory. It will be processed in chunks!")
-        PRECOMPUTE_TIME_SUMMARY.h5read = 0;
+        try
+            read_movie_chunk(movie_path, dataset_name, [1 1 1], [1 1 1]);
+            movie = [];
+            inMemory = false; %if movie is too large for ram, read in chunks
+            warning("Movie file is too large for memory. It will be processed in chunks!")
+            PRECOMPUTE_TIME_SUMMARY.movie_read = 0;
+        catch
+            msg = "Movie file could not be loaded. H5 files can be chunked directly, " + ...
+                "and MAT files must be saved as -v7.3 to support chunked reads.";
+            raise_alert(msg, 'error', progressDlg, UIFigure);
+            return
+        end
     end
+    PRECOMPUTE_TIME_SUMMARY.h5read = PRECOMPUTE_TIME_SUMMARY.movie_read;
 
     % Check if cancelled
     if ~isempty(progressDlg) && progressDlg.CancelRequested
@@ -84,7 +101,7 @@ function PrecomputeCellCheck(matfile_path, h5file_path, varargin)
         return;
     end
 
-    update_progress("Loading H5 File... DONE!", 0.1, progressDlg); %Update progress
+    update_progress("Loading Movie File... DONE!", 0.1, progressDlg); %Update progress
 
     % Load the .mat file
     start_load_mat_file = posixtime(datetime);
@@ -202,7 +219,7 @@ function PrecomputeCellCheck(matfile_path, h5file_path, varargin)
     PRECOMPUTE_TIME_SUMMARY.update_neighbor_boundaries = posixtime(datetime) - start_update_neighbor_boundaries;
     
     update_progress("Processing MAT File... DONE!", 0.4, progressDlg); % Update progress
-    update_progress("Processing H5 File...", [], progressDlg); % Update progress
+    update_progress("Processing Movie File...", [], progressDlg); % Update progress
 
     % STEP 10: Capture Snapshots
     start_capture_snapshots = posixtime(datetime);
@@ -210,7 +227,7 @@ function PrecomputeCellCheck(matfile_path, h5file_path, varargin)
     if inMemory
         snapshots = capture_snapshots_from_memory(movie, spikeIdxs, limits, snapshotFrameSize, numSpikes, dt);
     else
-        snapshots = capture_snapshots_in_chunks(h5file_path, dataset_name, spikeIdxs, limits, snapshotFrameSize, numSpikes, dt);
+        snapshots = capture_snapshots_in_chunks(movie_path, dataset_name, m_size, spikeIdxs, limits, snapshotFrameSize, numSpikes, dt);
     end
 
     PRECOMPUTE_TIME_SUMMARY.capture_snapshots = posixtime(datetime) - start_capture_snapshots;
@@ -257,14 +274,14 @@ function PrecomputeCellCheck(matfile_path, h5file_path, varargin)
         if inMemory
             max_im = max(movie,[],3);
         else
-            max_im = create_max_im_in_chunks(h5file_path, dataset_name, m_size);
+            max_im = create_max_im_in_chunks(movie_path, dataset_name, m_size);
         end
         PRECOMPUTE_TIME_SUMMARY.create_max_im = posixtime(datetime) - start_create_max_im;
     else
         PRECOMPUTE_TIME_SUMMARY.create_max_im = 0;
     end
 
-    update_progress("Processing H5 File... DONE!", 0.6, progressDlg); %Update progress
+    update_progress("Processing Movie File... DONE!", 0.6, progressDlg); %Update progress
     update_progress("Extracting Features...", [], progressDlg); %Update progress
 
     % STEP 15: Create the output structure
@@ -298,8 +315,9 @@ function PrecomputeCellCheck(matfile_path, h5file_path, varargin)
     % Add file info
     [~,mat_file_name,mat_file_ext] = fileparts(matfile_path);
     INFO.mat_file_name = strcat(mat_file_name, mat_file_ext);
-    [~,h5_file_name,h5_file_ext] = fileparts(h5file_path);
-    INFO.h5_file_name = strcat(h5_file_name, h5_file_ext);
+    [~,movie_file_name,movie_file_ext] = fileparts(movie_path);
+    INFO.movie_file_name = strcat(movie_file_name, movie_file_ext);
+    INFO.h5_file_name = INFO.movie_file_name;
     INFO.dataset_name = dataset_name;
     currentDateTime = datetime('now');
     formattedDateTime = datestr(currentDateTime, 'yyyy-mm-dd HH:MM:SS');

@@ -13,13 +13,13 @@ function max_im = create_max_im_in_chunks(movie_path, dataset_name, m_size)
     chunkSize = 500;
     for i = 1:chunkSize:m_size(3)
         start = [1, 1, i];
-        if i+chunkSize <= m_size(3)
+        if i + chunkSize - 1 <= m_size(3)
             count = [Inf, Inf, chunkSize];
         else
-            count = [Inf, Inf, m_size(3)-i];
+            count = [Inf, Inf, m_size(3) - i + 1];
         end
         
-        snap = h5read(movie_path, dataset_name, start, count);
+        snap = read_movie_chunk(movie_path, dataset_name, start, count);
         max_im = max(max_im, max(snap,[],3));
     end
 end
