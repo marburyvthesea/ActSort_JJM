@@ -1,6 +1,6 @@
 <deployment-project plugin="plugin.apptool" plugin-version="1.0">
-  <configuration build-checksum="3424588600" file="C:\Users\Yiqi\Desktop\ActSort-public\software\ActSort.prj" location="C:\Users\Yiqi\Desktop\ActSort-public\software" name="ActSort" target="target.mlapps" target-name="Package App">
-    <param.appname>ActSort</param.appname>
+  <configuration build-checksum="3424588600" file="C:\Users\Yiqi\Desktop\ActSort-public\software\ActSort.prj" location="C:\Users\Yiqi\Desktop\ActSort-public\software" name="ActSort_matloader" target="target.mlapps" target-name="Package App">
+    <param.appname>ActSort_matloader</param.appname>
     <param.authnamewatermark>Yiqi Jiang, Hakki Orhun Akengin</param.authnamewatermark>
     <param.email>yqjiang@stanford.edu</param.email>
     <param.company>Stanford University</param.company>
@@ -10,7 +10,7 @@
       <file>${PROJECT_ROOT}\ActSort_resources\icon_24.png</file>
       <file>${PROJECT_ROOT}\ActSort_resources\icon_16.png</file>
     </param.icons>
-    <param.summary>Sort and label your cells!</param.summary>
+    <param.summary>Sort and label your cells with MAT movie loading.</param.summary>
     <param.description>This app is created to sort the output cells of EXTRACT, an automated cell extraction tool for calcium imaging, which extracts the activities of cells from both one-photon and two-photon calcium imaging movies.</param.description>
     <param.screenshot>C:\Users\Yiqi\AppData\Local\Temp\tp381a70d1_b45f_4669_9438_5ce3afdea61c.png</param.screenshot>
     <param.version>1.20</param.version>
@@ -19,7 +19,7 @@
     <param.products.version />
     <param.platforms />
     <param.output>${PROJECT_ROOT}</param.output>
-    <param.guid>ff534a09-6896-4bca-9721-3698dd8ce450</param.guid>
+    <param.guid>3f5c7910-fa6e-4a49-b64f-c516e0d3cc94</param.guid>
     <unset>
       <param.products.name />
       <param.products.id />
